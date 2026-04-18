@@ -53,7 +53,7 @@ def _make_scraper_cls(
     return FakeScraper
 
 
-FAKE_SOURCE: list[dict[str, str]] = [
+FAKE_SOURCE: list[dict[str, int | str]] = [
     {
         "id": "test",
         "label": "Test",
@@ -123,7 +123,7 @@ class TestCacheIntegration(unittest.IsolatedAsyncioTestCase):
 
         await orch.search("collagen", FAKE_SOURCE)
 
-        different_sources: list[dict[str, str]] = [
+        different_sources: list[dict[str, int | str]] = [
             {
                 "id": "test",
                 "label": "Test",

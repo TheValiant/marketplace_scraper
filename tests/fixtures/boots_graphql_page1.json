@@ -1,0 +1,58 @@
+{
+  "data": {
+    "getProductSearch": {
+      "results": [
+        {
+          "hits": [
+            {
+              "title": "Boots Collagen Plus Vitamin C 60 Capsules",
+              "url": "/en/collagen-plus-vitamin-c-60-capsules-p-12345",
+              "final_price": 79.0,
+              "original_price": 99.0,
+              "attr_bv_average_overall_rating": "4.2",
+              "attr_bv_total_review_count": "38",
+              "attr_product_brand": "Boots",
+              "media": [
+                {
+                  "url": "https://ae.boots.com/media/boots-collagen-plus.jpg"
+                }
+              ]
+            },
+            {
+              "title": "Boots Marine Collagen Powder 150g",
+              "url": "/en/marine-collagen-powder-150g-p-67890",
+              "final_price": 149.0,
+              "original_price": 149.0,
+              "attr_bv_average_overall_rating": "4.5",
+              "attr_bv_total_review_count": "15",
+              "attr_product_brand": "Boots",
+              "media": [
+                {
+                  "url": "https://ae.boots.com/media/boots-marine-collagen.jpg"
+                }
+              ]
+            },
+            {
+              "title": "Boots Collagen Beauty Serum 30ml",
+              "url": "/en/collagen-beauty-serum-30ml-p-11111",
+              "final_price": 55.5,
+              "original_price": 75.0,
+              "attr_bv_average_overall_rating": "",
+              "attr_bv_total_review_count": "0",
+              "attr_product_brand": "Boots",
+              "media": [
+                {
+                  "url": "https://ae.boots.com/media/boots-collagen-serum.jpg"
+                }
+              ]
+            }
+          ],
+          "nbHits": 3,
+          "nbPages": 1,
+          "hitsPerPage": 35,
+          "page": 0
+        }
+      ]
+    }
+  }
+}

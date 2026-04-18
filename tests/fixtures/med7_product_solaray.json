@@ -1,0 +1,29 @@
+{
+  "product": {
+    "id": 7890123456,
+    "title": "Solaray Collagen Bone Complete 90 Capsules",
+    "handle": "solaray-collagen-bone-complete-90-capsules",
+    "vendor": "Solaray",
+    "product_type": "Supplements",
+    "variants": [
+      {
+        "id": 44001122334455,
+        "title": "Default Title",
+        "price": "89.00",
+        "compare_at_price": "120.00",
+        "sku": "SOL-COL-90"
+      }
+    ],
+    "images": [
+      {
+        "id": 33001122334455,
+        "src": "https://cdn.shopify.com/s/files/1/med7/solaray-collagen.jpg",
+        "alt": "Solaray Collagen Bone Complete"
+      }
+    ],
+    "image": {
+      "id": 33001122334455,
+      "src": "https://cdn.shopify.com/s/files/1/med7/solaray-collagen.jpg"
+    }
+  }
+}

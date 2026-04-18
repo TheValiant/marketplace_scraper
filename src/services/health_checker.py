@@ -6,13 +6,14 @@ import asyncio
 import importlib
 import logging
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from src.config.settings import Settings
 
 logger = logging.getLogger("ecom_search.health")
 
-_HEALTH_TIMEOUT = 10  # seconds per source
+_SLOW_LATENCY_MS = 5000.0  # above this, mark the source as slow
 
 
 @dataclass
@@ -25,10 +26,21 @@ class HealthResult:
     message: str
 
 
-def probe_source(source: dict[str, str]) -> HealthResult:
+def _resolve_timeout(source: Mapping[str, int | str]) -> int:
+    """Return the per-source timeout, falling back to REQUEST_TIMEOUT."""
+    raw = source.get("timeout")
+    if raw is None:
+        return Settings.REQUEST_TIMEOUT
+    if isinstance(raw, int):
+        return raw
+    return int(raw)
+
+
+def probe_source(source: Mapping[str, int | str]) -> HealthResult:
     """Probe a single scraper source for connectivity."""
-    source_id = source["id"]
-    dotted_path = source["scraper"]
+    source_id = str(source["id"])
+    dotted_path = str(source["scraper"])
+    timeout = _resolve_timeout(source)
 
     try:
         module_path, class_name = dotted_path.rsplit(".", 1)
@@ -47,13 +59,13 @@ def probe_source(source: dict[str, str]) -> HealthResult:
     try:
         homepage = scraper._get_homepage()
         headers = {
-            **scraper.settings.DEFAULT_HEADERS,
+            **scraper._session_headers,
             "Referer": homepage,
         }
         resp = scraper.session.get(
             homepage,
             headers=headers,
-            timeout=_HEALTH_TIMEOUT,
+            timeout=timeout,
         )
         elapsed_ms = (time.monotonic() - start) * 1000
 
@@ -65,7 +77,7 @@ def probe_source(source: dict[str, str]) -> HealthResult:
                 message=f"HTTP {resp.status_code}",
             )
 
-        if elapsed_ms > 5000:
+        if elapsed_ms > _SLOW_LATENCY_MS:
             return HealthResult(
                 source_id=source_id,
                 status="slow",

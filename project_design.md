@@ -27,13 +27,13 @@
 
 ## 1. Overview
 
-`ecom_search` is a **modular, local e-commerce price comparison engine** for UAE markets. It scrapes product listings from **9 sources** (Noon, Amazon.ae, BinSina, Life Pharmacy, Aster, iHerb, Carrefour UAE, Sephora UAE, LuLu Hypermarket), presents them in a rich Terminal User Interface (TUI), tracks price history in SQLite, and generates interactive charts — all from the terminal.
+`ecom_search` is a **modular, local e-commerce price comparison engine** for UAE markets. It scrapes product listings from **12 sources** (Noon, Amazon.ae, BinSina, Life Pharmacy, Aster, iHerb, Carrefour UAE, Sephora UAE, LuLu Hypermarket, Med7 Online, Boots UAE, Ahaliamed), presents them in a rich Terminal User Interface (TUI), tracks price history in SQLite, and generates interactive charts — all from the terminal.
 
 ### Key Capabilities
 
 | Feature | Description |
 |---|---|
-| **Multi-source search** | Scrapes 9 UAE marketplaces concurrently |
+| **Multi-source search** | Scrapes 12 UAE marketplaces concurrently |
 | **Source selection** | Checkboxes to toggle individual sources on/off |
 | **Boolean query syntax** | Supports `OR`, `AND`, parentheses, `-exclusion` |
 | **Multi-query** | Semicolon-separated queries executed in parallel |
@@ -81,13 +81,13 @@
     └──────────┬──────────────┘
                │
     ┌──────────▼──────────────┐     ┌──────────────────────┐
-    │   9 Scrapers             │     │  Storage Layer        │
+    │   12 Scrapers            │     │  Storage Layer        │
     │   noon, amazon, binsina  │     │  ├ PriceHistoryDB     │
     │   life_pharmacy, aster   │     │  ├ FileManager        │
     │   iherb, carrefour       │     │  ├ ChartExporter      │
-    │   sephora, lulu          │     │  └ QueryCache         │
-    └──────────────────────────┘     │                       │
-                                     └──────────────────────┘
+    │   sephora, lulu, med7    │     │  └ QueryCache         │
+    │   boots, ahaliamed       │     │                       │
+    └──────────────────────────┘     └───────────────────────┘
 ```
 
 ### Data Flow
@@ -209,7 +209,7 @@ Key settings include:
 - `REQUEST_DELAY`, `REQUEST_TIMEOUT`, `MAX_RETRIES`, `MAX_PAGES`
 - `IMPERSONATE_BROWSER = "chrome131"`
 - `BASE_DIR`, `SELECTORS_PATH`, `RESULTS_DIR`, `DATA_DIR`, `PRICE_DB_PATH`
-- `AVAILABLE_SOURCES` — Registry of all 9 scrapers with dotted import paths and optional timeouts
+- `AVAILABLE_SOURCES` — Registry of all 12 scrapers with dotted import paths and optional timeouts
 
 ### `src/config/selectors.json`
 

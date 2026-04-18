@@ -17,10 +17,13 @@ A modular, local e-commerce price comparison engine for UAE markets. Search acro
 | **Carrefour UAE** | Hybrid (Next.js JSON + CSS fallback) | UAE |
 | **Sephora UAE** | HTML scraping (CSS) | UAE |
 | **LuLu Hypermarket** | RSC payload extraction | UAE |
+| **Med7 Online** | Shopify HTML + JSON enrichment | UAE |
+| **Boots UAE** | GraphQL API + HTML fallback | UAE |
+| **Ahaliamed** | HTML scraping (Magento) | UAE |
 
 ## Features
 
-- **Multi-source concurrent search** — scrape all 9 marketplaces in parallel with a single query
+- **Multi-source concurrent search** — scrape all 12 marketplaces in parallel with a single query
 - **Multi-query support** — search multiple terms at once using `;` as separator (e.g., `collagen;vitamin d;krill oil`)
 - **Advanced boolean search** — combine terms with `AND`, `OR`, quoted phrases, parentheses, and inline negations (e.g., `("multi collagen" OR "types I II III") AND powder -serum -cream`)
 - **Deterministic subset caching** — in-memory result cache with set-theoretic subset matching; repeat / narrower searches return instantly with zero network calls
@@ -104,6 +107,7 @@ python main.py
 │  [x] Noon    [x] Amazon    [x] BinSina              │
 │  [x] Life    [x] Aster     [x] iHerb                │
 │  [x] Carrefour [x] Sephora [x] LuLu                 │
+│  [x] Med7    [x] Boots     [x] Ahaliamed            │
 ├──────────────────────────────────────────────────────┤
 │  ✅ Showing 42 of 78 products (36 filtered, 5 deduped, 2 invalid, saved) │
 ├──────────────────────────────────────────────────────┤
@@ -301,7 +305,10 @@ marketplace_scraper/
 │   │   ├── iherb_scraper.py         # iHerb (HTML + JSON fallback)
 │   │   ├── carrefour_scraper.py     # Carrefour UAE (Hybrid: __NEXT_DATA__ JSON + CSS)
 │   │   ├── sephora_scraper.py       # Sephora UAE (HTML CSS scraping)
-│   │   └── lulu_scraper.py          # LuLu Hypermarket (RSC payload extraction)
+│   │   ├── lulu_scraper.py          # LuLu Hypermarket (RSC payload extraction)
+│   │   ├── med7_scraper.py          # Med7 Online (Shopify HTML + JSON enrichment)
+│   │   ├── boots_scraper.py         # Boots UAE (GraphQL API + HTML fallback)
+│   │   └── ahaliamed_scraper.py     # Ahaliamed (Magento HTML scraping)
 │   │
 │   ├── services/
 │   │   ├── search_orchestrator.py   # SearchOrchestrator — coordinates multi-source search
@@ -369,7 +376,10 @@ User Input (query + exclusion keywords)
 │  ├── iHerb (20s)    │    │  cooldown    │
 │  ├── Carrefour(25s) │    │              │
 │  ├── Sephora (20s)  │    │              │
-│  └── LuLu (25s)     │    │              │
+│  ├── LuLu (25s)     │    │              │
+│  ├── Med7 (15s)     │    │              │
+│  ├── Boots (20s)    │    │              │
+│  └── Ahaliamed(15s) │    │              │
 └─────────────────────┘    └──────────────┘
          │
          ▼ list[Product]
@@ -455,10 +465,12 @@ User Input (boolean query + exclusion keywords)
 
 | Type | Scrapers | How it works |
 |---|---|---|
-| **HTML (CSS)** | Amazon, iHerb, Sephora | Fetch HTML pages, parse with BeautifulSoup + CSS selectors from `selectors.json` |
+| **HTML (CSS)** | Amazon, iHerb, Sephora, Ahaliamed | Fetch HTML pages, parse with BeautifulSoup + CSS selectors from `selectors.json` |
 | **JSON API** | Noon, BinSina, Aster, Life Pharmacy | Call marketplace APIs directly, parse JSON responses |
 | **Hybrid** | Carrefour | Extract `__NEXT_DATA__` JSON from Next.js pages, CSS selectors as fallback |
 | **RSC Payload** | LuLu | Extract product JSON from React Server Components streaming payload |
+| **Shopify JSON** | Med7 Online | Collect product URLs from HTML search, enrich via Shopify `.json` endpoint |
+| **GraphQL + HTML** | Boots UAE | GraphQL-backed search with HTML card parsing as fallback |
 
 ### Anti-Detection Strategy
 
@@ -503,10 +515,13 @@ Each source in `AVAILABLE_SOURCES` can optionally include a `"timeout"` key to o
 | Carrefour | 25s | Hybrid: __NEXT_DATA__ JSON + CSS fallback |
 | Sephora | 20s | HTML CSS scraping |
 | LuLu | 25s | RSC payload extraction + cloudscraper fallback |
+| Med7 Online | 15s | Shopify HTML + JSON enrichment |
+| Boots UAE | 20s | GraphQL API + HTML fallback |
+| Ahaliamed | 15s | Magento HTML scraping |
 
 ### CSS Selectors
 
-HTML-based scrapers (Amazon, iHerb, Carrefour, Sephora) use CSS selectors defined in `src/config/selectors.json`. If a marketplace changes its layout, update the selectors file — not the scraper code. LuLu and Noon use JSON/RSC extraction and don't rely on CSS selectors.
+HTML-based scrapers (Amazon, iHerb, Carrefour, Sephora, Ahaliamed, Boots) use CSS selectors defined in `src/config/selectors.json`. If a marketplace changes its layout, update the selectors file — not the scraper code. LuLu, Noon, and Med7 use JSON/RSC/Shopify extraction and don't rely on CSS selectors.
 
 ```json
 {

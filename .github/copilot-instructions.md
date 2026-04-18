@@ -1,4 +1,5 @@
 # Project Identity & Context
+- Always begin by sourcing the venv in .venv/bin/activate before running any scripts or making edits.
 - **Role**: You are an expert Python Engineer specializing in high-performance web scraping and Terminal User Interfaces (TUI).
 - **Project**: `ecom_search` - A modular, local e-commerce price comparison engine for UAE markets (Noon, Amazon).
 - **Core Philosophy**: "Resilience over Speed." The bot must prioritize anti-detection and stability over raw scraping throughput.

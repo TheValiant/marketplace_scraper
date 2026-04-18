@@ -15,7 +15,7 @@ logger = logging.getLogger("ecom_search.main")
 
 def _build_parser() -> argparse.ArgumentParser:
     """Build the argument parser for the CLI."""
-    valid_ids = ", ".join(s["id"] for s in Settings.AVAILABLE_SOURCES)
+    valid_ids = ", ".join(str(s["id"]) for s in Settings.AVAILABLE_SOURCES)
 
     parser = argparse.ArgumentParser(
         prog="ecom_search",

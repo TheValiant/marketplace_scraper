@@ -71,13 +71,13 @@ class EcomSearchApp(App[object]):
         sources = self.settings.AVAILABLE_SOURCES
         source_checkboxes = [
             Checkbox(
-                src["label"], value=True,
+                str(src["label"]), value=True,
                 id=f"check_{src['id']}",
             )
             for src in sources
         ]
         source_names = ", ".join(
-            s["label"] for s in sources
+            str(s["label"]) for s in sources
         )
 
         # Arrange checkboxes in rows of 3
@@ -224,9 +224,9 @@ class EcomSearchApp(App[object]):
         if event.input.id == "search_input":
             await self.perform_search()
 
-    def _get_selected_sources(self) -> list[dict[str, str]]:
+    def _get_selected_sources(self) -> list[dict[str, int | str]]:
         """Return the list of sources whose checkboxes are checked."""
-        selected: list[dict[str, str]] = []
+        selected: list[dict[str, int | str]] = []
         for src in self.settings.AVAILABLE_SOURCES:
             checkbox = self.query_one(
                 f"#check_{src['id']}", Checkbox

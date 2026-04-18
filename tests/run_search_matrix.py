@@ -44,7 +44,7 @@ logger = logging.getLogger("ecom_search.test_matrix")
 # Test definitions
 # ---------------------------------------------------------------------------
 
-SCRAPER_REGISTRY: list[dict[str, str]] = Settings.AVAILABLE_SOURCES
+SCRAPER_REGISTRY: list[dict[str, int | str]] = Settings.AVAILABLE_SOURCES
 
 # Phase -> list of (test_id, query, expected_behaviour_notes, scraper_ids|None)
 # scraper_ids=None means all scrapers
@@ -196,7 +196,10 @@ def run_phase(phase_num: int) -> list[TestResult]:
         return []
 
     results: list[TestResult] = []
-    scraper_map = {s["id"]: s["scraper"] for s in SCRAPER_REGISTRY}
+    scraper_map: dict[str, str] = {
+        str(s["id"]): str(s["scraper"])
+        for s in SCRAPER_REGISTRY
+    }
 
     for test_id, query, _notes, scraper_ids in tests:
         target_ids = scraper_ids or list(scraper_map.keys())

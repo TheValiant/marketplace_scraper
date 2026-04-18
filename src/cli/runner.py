@@ -23,14 +23,14 @@ _err = Console(stderr=True)
 
 def resolve_sources(
     source_csv: str | None,
-) -> list[dict[str, str]]:
+) -> list[dict[str, int | str]]:
     """Map a comma-separated list of source IDs to their config dicts.
 
     Returns all sources when *source_csv* is ``None``.
     Raises ``SystemExit`` on unknown IDs.
     """
     available = {
-        s["id"]: s for s in Settings.AVAILABLE_SOURCES
+        str(s["id"]): s for s in Settings.AVAILABLE_SOURCES
     }
     if source_csv is None:
         return Settings.AVAILABLE_SOURCES
@@ -144,7 +144,7 @@ async def cli_search(
     file_manager = FileManager()
     orchestrator = SearchOrchestrator()
 
-    source_labels = ", ".join(s["label"] for s in sources)
+    source_labels = ", ".join(str(s["label"]) for s in sources)
     _err.print(
         f"[bold]Searching:[/bold] {query}  "
         f"[dim]sources={source_labels}[/dim]"

@@ -44,10 +44,6 @@ class Settings:
         "lulu",
     ]
 
-    # --- Deduplication ---
-    FUZZY_MATCH_THRESHOLD: int = 85      # rapidfuzz token_set_ratio
-    FUZZY_PRICE_TOLERANCE: float = 0.05  # 5 % price proximity
-
     # --- Browser Impersonation ---
     IMPERSONATE_BROWSER: str = os.getenv(
         "IMPERSONATE_BROWSER", "chrome124"
@@ -159,18 +155,18 @@ class Settings:
     PRICE_HISTORY_RETENTION_DAYS: int = 365
 
     # --- Sources (registry for future extensibility) ---
-    AVAILABLE_SOURCES: list[dict[str, str]] = [
+    AVAILABLE_SOURCES: list[dict[str, int | str]] = [
         {
             "id": "noon",
             "label": "Noon",
             "scraper": "src.scrapers.noon_scraper.NoonScraper",
-            "timeout": "10",
+            "timeout": 10,
         },
         {
             "id": "amazon",
             "label": "Amazon",
             "scraper": "src.scrapers.amazon_scraper.AmazonScraper",
-            "timeout": "20",
+            "timeout": 20,
         },
         {
             "id": "binsina",
@@ -181,7 +177,7 @@ class Settings:
             "id": "life_pharmacy",
             "label": "Life Pharmacy",
             "scraper": "src.scrapers.life_pharmacy_scraper.LifePharmacyScraper",
-            "timeout": "10",
+            "timeout": 10,
         },
         {
             "id": "aster",
@@ -192,24 +188,42 @@ class Settings:
             "id": "iherb",
             "label": "iHerb",
             "scraper": "src.scrapers.iherb_scraper.IherbScraper",
-            "timeout": "20",
+            "timeout": 20,
         },
         {
             "id": "carrefour",
             "label": "Carrefour",
             "scraper": "src.scrapers.carrefour_scraper.CarrefourScraper",
-            "timeout": "25",
+            "timeout": 25,
         },
         {
             "id": "sephora",
             "label": "Sephora",
             "scraper": "src.scrapers.sephora_scraper.SephoraScraper",
-            "timeout": "20",
+            "timeout": 20,
         },
         {
             "id": "lulu",
             "label": "LuLu Hypermarket",
             "scraper": "src.scrapers.lulu_scraper.LuluScraper",
-            "timeout": "25",
+            "timeout": 25,
+        },
+        {
+            "id": "med7",
+            "label": "Med7 Online",
+            "scraper": "src.scrapers.med7_scraper.Med7Scraper",
+            "timeout": 15,
+        },
+        {
+            "id": "boots",
+            "label": "Boots UAE",
+            "scraper": "src.scrapers.boots_scraper.BootsScraper",
+            "timeout": 20,
+        },
+        {
+            "id": "ahaliamed",
+            "label": "Ahaliamed",
+            "scraper": "src.scrapers.ahaliamed_scraper.AhaliamedScraper",
+            "timeout": 15,
         },
     ]

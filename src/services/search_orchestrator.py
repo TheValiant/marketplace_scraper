@@ -5,6 +5,7 @@
 import asyncio
 import importlib
 import logging
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -51,6 +52,15 @@ def _load_scraper_class(dotted_path: str) -> type[Any]:
     return cls
 
 
+def _coerce_timeout(value: int | str | None) -> int | None:
+    """Coerce a registry timeout value (int or numeric string) to int."""
+    if value is None:
+        return None
+    if isinstance(value, int):
+        return value
+    return int(value)
+
+
 class SearchOrchestrator:
     """Coordinates scraping, query enhancement, and filtering."""
 
@@ -64,7 +74,7 @@ class SearchOrchestrator:
     async def _run_scrapers(
         self,
         query: str,
-        sources: list[dict[str, str]],
+        sources: Sequence[Mapping[str, int | str]],
         negative_keywords: list[str],
     ) -> tuple[list[Product], list[str]]:
         """Dispatch scrapers concurrently and collect results.
@@ -74,7 +84,7 @@ class SearchOrchestrator:
         async def run_one(
             scraper_path: str,
             platform_id: str,
-            timeout_override: str | None = None,
+            timeout_override: int | None = None,
         ) -> list[Product]:
             enhanced = QueryEnhancer.enhance_query(
                 query, negative_keywords, platform_id
@@ -82,9 +92,7 @@ class SearchOrchestrator:
             scraper_cls = _load_scraper_class(scraper_path)
             scraper = scraper_cls()
             if timeout_override is not None:
-                scraper._request_timeout = int(
-                    timeout_override
-                )
+                scraper._request_timeout = timeout_override
             products: list[Product] = await asyncio.to_thread(
                 scraper.search, enhanced
             )
@@ -92,9 +100,9 @@ class SearchOrchestrator:
 
         tasks = [
             run_one(
-                src["scraper"],
-                src["id"],
-                src.get("timeout"),
+                str(src["scraper"]),
+                str(src["id"]),
+                _coerce_timeout(src.get("timeout")),
             )
             for src in sources
         ]
@@ -124,7 +132,7 @@ class SearchOrchestrator:
     async def search(
         self,
         query: str,
-        sources: list[dict[str, str]],
+        sources: Sequence[Mapping[str, int | str]],
         negative_keywords: list[str] | None = None,
     ) -> SearchResult:
         """Run a search across selected sources with filtering.
@@ -135,7 +143,7 @@ class SearchOrchestrator:
         """
         keywords = negative_keywords or []
         result = SearchResult(query=query)
-        source_ids = frozenset(s["id"] for s in sources)
+        source_ids = frozenset(str(s["id"]) for s in sources)
         neg_set = frozenset(keywords)
 
         # ── Cache probe ──────────────────────────────────
@@ -189,7 +197,7 @@ class SearchOrchestrator:
     async def execute_advanced_search(
         self,
         raw_query: str,
-        sources: list[dict[str, str]],
+        sources: Sequence[Mapping[str, int | str]],
         negative_keywords: list[str] | None = None,
     ) -> SearchResult:
         """Execute a boolean query with DNF expansion and AST filtering.
@@ -207,7 +215,7 @@ class SearchOrchestrator:
         )
         neg_kw_list = sorted(all_negatives)
         neg_set = frozenset(all_negatives)
-        source_ids = frozenset(s["id"] for s in sources)
+        source_ids = frozenset(str(s["id"]) for s in sources)
 
         result = SearchResult(query=raw_query)
         all_raw: list[Product] = []
@@ -283,7 +291,7 @@ class SearchOrchestrator:
     async def multi_search(
         self,
         raw_query: str,
-        sources: list[dict[str, str]],
+        sources: Sequence[Mapping[str, int | str]],
         negative_keywords: list[str] | None = None,
     ) -> SearchResult:
         """Route the query to the appropriate search strategy.

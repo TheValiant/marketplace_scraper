@@ -2,6 +2,7 @@
 
 """Tests for the Settings configuration class."""
 
+import json
 import unittest
 from pathlib import Path
 
@@ -38,8 +39,17 @@ class TestSettings(unittest.TestCase):
     def test_available_sources_has_expected_minimum(self) -> None:
         """Registry must contain at least the core source set."""
         self.assertGreaterEqual(
-            len(Settings.AVAILABLE_SOURCES), 6
+            len(Settings.AVAILABLE_SOURCES), 12
         )
+
+    def test_new_sources_registered(self) -> None:
+        """Med7, Boots, and Ahaliamed must be in the registry."""
+        source_ids = {
+            s["id"] for s in Settings.AVAILABLE_SOURCES
+        }
+        self.assertIn("med7", source_ids)
+        self.assertIn("boots", source_ids)
+        self.assertIn("ahaliamed", source_ids)
 
     def test_each_source_has_required_keys(self) -> None:
         """Every source must have id, label, and scraper keys."""
@@ -74,6 +84,18 @@ class TestSettings(unittest.TestCase):
     def test_selectors_path_exists(self) -> None:
         """The selectors.json file must exist on disk."""
         self.assertTrue(Settings.SELECTORS_PATH.exists())
+
+    def test_new_source_selector_blocks_exist(self) -> None:
+        """New source selectors must be defined in selectors.json."""
+        with open(Settings.SELECTORS_PATH) as f:
+            selectors = json.load(f)
+
+        self.assertIn("med7", selectors)
+        self.assertIn("ahaliamed", selectors)
+        self.assertIn("product_card", selectors["med7"])
+        self.assertIn("url", selectors["med7"])
+        self.assertIn("next_page", selectors["med7"])
+        self.assertIn("image", selectors["ahaliamed"])
 
     def test_impersonate_browser_is_string(self) -> None:
         """IMPERSONATE_BROWSER must be a non-empty string."""
