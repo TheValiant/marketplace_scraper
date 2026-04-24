@@ -8,4 +8,4 @@ plotext>=5.3.0
 plotly>=5.0.0
 python-dotenv>=1.0.0
 pyperclip>=1.9.0
-rich>=13.0.0
+rich>=15.0.0
