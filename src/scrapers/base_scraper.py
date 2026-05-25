@@ -7,7 +7,7 @@ import logging
 import re
 import time
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import Any, cast
 
 import cloudscraper  # type: ignore[import-untyped]
 from bs4 import BeautifulSoup
@@ -33,8 +33,17 @@ class BaseScraper(ABC):
         # Stable browser fingerprint per scraper instance.
         browser, self._session_headers = Settings.default_impersonation()
         self._impersonate: BrowserTypeLiteral = browser
+        proxy_dict: dict[str, str] | None = None
+        if Settings.HTTP_PROXY or Settings.HTTPS_PROXY:
+            proxy_dict = {}
+            if Settings.HTTP_PROXY:
+                proxy_dict["http"] = Settings.HTTP_PROXY
+            if Settings.HTTPS_PROXY:
+                proxy_dict["https"] = Settings.HTTPS_PROXY
+
         self.session = curl_requests.Session(
-            impersonate=self._impersonate
+            impersonate=self._impersonate,
+            proxies=cast(Any, proxy_dict)
         )
         self._last_error_non_retryable: bool = False
 

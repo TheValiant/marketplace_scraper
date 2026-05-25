@@ -1,0 +1,22 @@
+{
+  "response": {
+    "results": [
+      {
+        "value": "Fresh Milk Full Cream 2L",
+        "data": {
+          "price": 11.5,
+          "url": "https://www.carrefouruae.com/mafuae/en/fresh-milk/1",
+          "image_url": "https://cdn.carrefouruae.com/milk.jpg"
+        }
+      },
+      {
+        "value": "Low Fat Milk 1L",
+        "data": {
+          "price": "6.00",
+          "url": "https://www.carrefouruae.com/mafuae/en/low-fat-milk/2",
+          "image_url": "https://cdn.carrefouruae.com/milk2.jpg"
+        }
+      }
+    ]
+  }
+}

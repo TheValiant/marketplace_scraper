@@ -76,10 +76,15 @@ pip install -r requirements.txt
 
 ### Environment Variables
 
-Create a `.env` file in the project root for any secrets or proxy configuration:
+Copy the provided `.env.example` to `.env` in the project root:
 
 ```bash
-# .env (optional)
+cp .env.example .env
+```
+
+**Configuration Options:**
+- `IMPERSONATE_BROWSER`: Browser fingerprint for anti-detection (`chrome124` or `chrome131`).
+- `HTTP_PROXY` / `HTTPS_PROXY`: Proxies for outbound requests to avoid IP blocks (e.g., `http://user:pass@host:port`).
 # Add proxy or API key configuration here if needed
 ```
 

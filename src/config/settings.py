@@ -5,12 +5,18 @@
 import os
 import random
 from pathlib import Path
-from typing import Any
+from typing import Literal
 
-from curl_cffi.requests import BrowserTypeLiteral
-from dotenv import load_dotenv
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    def load_dotenv() -> bool:
+        """Fallback no-op when python-dotenv is unavailable."""
+        return False
 
 load_dotenv()
+
+BrowserType = Literal["chrome124", "chrome131"]
 
 
 class Settings:
@@ -44,22 +50,23 @@ class Settings:
         "lulu",
     ]
 
+    # --- Proxies ---
+    # Format: http://user:pass@host:port
+    HTTP_PROXY: str | None = os.getenv("HTTP_PROXY")
+    HTTPS_PROXY: str | None = os.getenv("HTTPS_PROXY")
+
     # --- Browser Impersonation ---
     IMPERSONATE_BROWSER: str = os.getenv(
         "IMPERSONATE_BROWSER", "chrome124"
     )
 
-    SUPPORTED_IMPERSONATION_BROWSERS: tuple[
-        BrowserTypeLiteral, ...
-    ] = (
+    SUPPORTED_IMPERSONATION_BROWSERS: tuple[BrowserType, ...] = (
         "chrome124",
         "chrome131",
     )
 
     # Pool of browser fingerprints to randomise per session
-    _IMPERSONATION_POOL: list[
-        dict[str, Any]
-    ] = [
+    _IMPERSONATION_POOL: list[dict[str, str]] = [
         {
             "browser": "chrome124",
             "sec-ch-ua": (
@@ -81,7 +88,7 @@ class Settings:
     @classmethod
     def get_valid_impersonation_browser(
         cls, requested: str | None = None,
-    ) -> BrowserTypeLiteral:
+    ) -> BrowserType:
         """Return a supported browser or fall back to a safe default."""
         candidate = (requested or cls.IMPERSONATE_BROWSER).strip()
         if candidate in cls.SUPPORTED_IMPERSONATION_BROWSERS:
@@ -90,7 +97,7 @@ class Settings:
 
     @classmethod
     def get_impersonation_headers(
-        cls, browser: BrowserTypeLiteral,
+        cls, browser: BrowserType,
     ) -> dict[str, str]:
         """Return default headers aligned with the selected browser."""
         headers = dict(cls.DEFAULT_HEADERS)
@@ -106,10 +113,10 @@ class Settings:
     @classmethod
     def random_impersonation(
         cls,
-    ) -> tuple[BrowserTypeLiteral, dict[str, str]]:
+    ) -> tuple[BrowserType, dict[str, str]]:
         """Pick a random browser identity and matching headers."""
         entry = random.choice(cls._IMPERSONATION_POOL)
-        browser: BrowserTypeLiteral = cls.get_valid_impersonation_browser(
+        browser: BrowserType = cls.get_valid_impersonation_browser(
             entry["browser"]
         )
         return browser, cls.get_impersonation_headers(browser)
@@ -117,7 +124,7 @@ class Settings:
     @classmethod
     def default_impersonation(
         cls,
-    ) -> tuple[BrowserTypeLiteral, dict[str, str]]:
+    ) -> tuple[BrowserType, dict[str, str]]:
         """Return the deterministic browser identity for stable scraping."""
         browser = cls.get_valid_impersonation_browser()
         return browser, cls.get_impersonation_headers(browser)
